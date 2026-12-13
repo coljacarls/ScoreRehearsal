@@ -17,6 +17,7 @@ components. GPL-3.0-only. No MuseScore name/logo in the app.
   `sessions.json` (app data folder); see `rehearsalsessionstore.*`.
 - The app never writes scores: no save, autosave, migration or save prompts.
 - Build: `build.cmd install Release`; run `build\Release\install\bin\ScoreRehearsal.exe`.
-- Update MuseScore: merge upstream into the fork branch, bump the submodule,
-  re-check `src/cmake/Configure.cmake`.
+- Update MuseScore: merge `upstream/main` into the fork branch (upstream has no
+  `master`), bump the submodule, re-check `src/cmake/Configure.cmake`. Once MuseScore
+  5.0 is released, base the fork on the release tag instead (see docs/DEVELOPMENT.md).
 - Code, comments and docs in English.

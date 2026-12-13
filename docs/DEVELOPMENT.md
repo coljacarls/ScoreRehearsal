@@ -39,7 +39,8 @@ The branch `rehearsal-app` of the MuseScore fork differs from upstream only in:
 - the generic `app-external` hooks: a block in `SetupConfigure.cmake`, one `elseif` in
   `src/CMakeLists.txt`, a few lines in `src/app/CMakeLists.txt`, `src/app/app_config.h.in` and
   `src/app/main.cpp`;
-- a two-line ASIO build fix in the Muse framework submodule.
+- three small fixes in the Muse framework submodule: an ASIO build fix and two audio playback
+  fixes (no events skipped at the seek position, idle processing of off-stream events).
 
 ## Building (Windows)
 
@@ -90,13 +91,22 @@ users.
 
 ## Updating the MuseScore dependency
 
+Upstream develops on `main` (the old `master` is now `deprecated_master`). Releases are
+lightweight tags `vX.Y.Z` cut from release branches named `X.Y` (e.g. `4.7`), which receive
+backported fixes. The 4.x release line split from `main` in February 2026 and lacks APIs the app
+uses (`rcommand`, the `interactive` module, tempo automation), so the fork currently follows
+`main` (5.0 development). Once MuseScore 5.0 is released, the fork moves to the release tag (see
+below).
+
+### Following `main` (current)
+
 MuseScore is pulled in through the submodule, so updating is a merge in the fork plus a pointer
 update here:
 
 ```
 cd musescore
 git fetch upstream
-git merge upstream/master                # resolve conflicts in the few patched files, if any
+git merge upstream/main                  # resolve conflicts in the few patched files, if any
 git push origin rehearsal-app
 cd muse                                   # only if upstream moved the muse submodule
 git fetch upstream && git merge upstream/main && git push origin rehearsal-app
@@ -109,6 +119,23 @@ After a merge, compare `src/cmake/Configure.cmake` with the `APP-WEB` block in
 `musescore/SetupConfigure.cmake` and the option lists in `musescore/CMakeLists.txt` and
 `musescore/muse/framework/cmake/MuseDeclareOptions.cmake`: new module options should be switched
 off explicitly unless the app needs them.
+
+### Basing on a release (from MuseScore 5.0 on)
+
+1. `git -C musescore fetch upstream --tags`, then read the framework pins at the tag:
+   `git -C musescore ls-tree vX.Y.Z muse muse_deps`.
+2. In `musescore/muse`: create a branch from the pinned commit, cherry-pick the fork's framework
+   fixes (`git cherry upstream/main rehearsal-app` lists them; drop those already upstream) and
+   push it to the fork.
+3. In `musescore`: create a branch from `vX.Y.Z`, rebase the fork commits onto it
+   (`git rebase --onto vX.Y.Z <old upstream base> rehearsal-app`), point the `muse` gitlink at
+   the branch from step 2 and push.
+4. Here: bump the submodule, re-check `src/cmake/Configure.cmake` (see above), compare the Qt
+   version used by MuseScore's CI with `build.cmd`, `build.sh` and the workflows, update the
+   MuseScore version in `THIRD_PARTY_NOTICES.md`, rebuild and smoke-test.
+
+Patch releases (`X.Y.Z+1`) are rebases onto the new tag; fixes not yet tagged can be taken from
+the release branch `X.Y`.
 
 ## Behaviour
 

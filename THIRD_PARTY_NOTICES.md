@@ -18,7 +18,7 @@ ScoreRehearsal are listed at the end for clarity.
 
 ### MuseScore Studio
 
-- Version: 5.0.0 development tree (upstream `master`, commit `d61794caf5`)
+- Version: 5.0.0 development tree (upstream `main`, commit `d61794caf5`)
 - License: GPL-3.0-only (SPDX headers `SPDX-License-Identifier: GPL-3.0-only`)
 - Copyright: Copyright (C) 1999-2026 MuseScore Limited and others
 - Path: `musescore/src/`, `musescore/share/`
